@@ -8,6 +8,10 @@ PyTorch implementation of L-ROPE for continual test-time adaptation of 3D point-
 
 ## Overview
 
+![L-ROPE framework](fig_framework.png)
+
+[Framework PDF](fig_framework.pdf)
+
 L-ROPE adapts a pretrained classifier to a stream of unlabeled corrupted point clouds while retaining knowledge of previously encountered domains.
 
 - **Outlier-aware FPS grouping** removes isolated points from the candidate set for FPS centers and constructs local neighborhoods from the original point cloud.
@@ -29,8 +33,7 @@ conda create -n lrope python=3.8 -y
 conda activate lrope
 conda install pytorch==1.10.0 torchvision==0.11.0 cudatoolkit=11.3 -c pytorch
 
-pip install numpy==1.24.3 scipy==1.10.1 scikit-learn==1.3.2 timm==0.4.5
-pip install easydict h5py matplotlib opencv-python pyyaml tensorboardX tqdm transforms3d termcolor
+pip install -r requirements.txt
 ```
 
 Install PointNet++ operations and GPU kNN using the dependencies adopted by Point-MAE.
@@ -135,58 +138,35 @@ Each corruption is evaluated using every sample in every batch, including the fi
 
 Logs and adapted weights are written under `experiments/<config-name>/cfgs/<exp-name>/`. With the default saving settings, adapted weights are written to `checkpoints/tta_weights.pth` inside that experiment directory.
 
-## Configuration
+## Results
 
-Method parameters are defined in `tta.lrope`, with dataset-specific values in the two adaptation configurations.
+Classification results reported in Tables 2 and 3 of the paper under continual test-time adaptation. All methods use Point-MAE. Values are overall accuracy (%) at corruption severity 5, and Mean averages the 15 corruption results. Best results in each column are bold.
 
-| Parameter | ModelNet40-C | ShapeNet-C | Purpose |
-| --- | --- | --- | --- |
-| `total_bs` | 32 | 128 | Test batch size |
-| `tta.lrope.r` | 16 | 16 | Initial rank of each expert |
-| `tta.lrope.base_lr` | 0.0005 | 0.0003 | Adaptation learning rate |
-| `tta.lrope.entropy_threshold` | 1.0 | 0.5 | Confidence selection for entropy minimization |
-| `tta.lrope.ortho_lambda` | 0.1 | 0.0 | Orthogonal regularization weight |
-| `tta.lrope.l2_lambda` | 0.1 | 0.0 | Residual correction regularization weight |
-| `tta.lrope.layer_kwargs.drop_margin` | 0.1 | 0.05 | Similarity drop needed to accumulate expansion evidence |
-| `tta.lrope.layer_kwargs.patience_limit` | 3 | 3 | Consecutive similarity drops before expansion |
-| `tta.lrope.layer_kwargs.top_k` | 2 | 2 | Number of routed experts |
-| `tta.sample_points` | `false` | `true` | Apply FPS to `npoints` before model input |
+### ModelNet40-C
 
-Additional settings in `tta.lrope.layer_kwargs` control LoRA scaling, prototype and similarity moving averages, routing temperature, orthogonal rank scheduling, and usage statistics. `tta.lrope.optimizer` selects the optimizer and its keyword arguments. `tta.lrope.train_encoder_bn` controls adaptation of encoder BatchNorm affine parameters.
+| Method | Uni | Gauss | Backg | Impul | Upsam | RBF | RBF-Inv | Den-Dec | Den-Inc | Shear | Rot | Cut | Distort | Occlusion | LiDAR | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Source | 70.02 | 63.17 | 17.10 | 53.53 | 78.77 | 75.53 | 77.27 | 84.40 | 88.41 | 81.56 | 47.73 | 84.60 | 78.44 | 42.54 | 28.89 | 64.80 |
+| ViDA | 70.22 | 63.74 | 16.86 | 53.32 | 78.97 | 75.85 | 77.51 | 84.48 | 88.37 | 81.77 | 48.01 | 84.77 | 78.69 | 42.46 | 29.17 | 64.95 |
+| PAID | 74.39 | 78.57 | 35.43 | 75.28 | **85.01** | 79.42 | 82.86 | 87.72 | **90.36** | 84.44 | 60.13 | 87.88 | 83.27 | 47.93 | 49.64 | 73.49 |
+| MATE | 82.29 | 84.76 | 61.79 | 77.96 | 81.48 | 78.57 | 80.35 | 71.07 | 79.90 | 75.81 | 67.63 | 69.57 | 75.00 | 48.66 | 44.65 | 71.97 |
+| btff3d | 70.42 | 63.74 | 16.94 | 54.01 | 65.60 | 75.53 | 77.43 | 86.87 | **90.36** | 81.56 | 47.77 | 87.20 | 78.36 | 42.59 | 32.09 | 64.70 |
+| Purge-Gate | 75.20 | 71.72 | 60.45 | 80.23 | 71.76 | 77.31 | 76.99 | 86.43 | 88.45 | 79.98 | 53.04 | 86.79 | 78.73 | 43.84 | 42.02 | 71.53 |
+| CloudFixer | **82.41** | 82.13 | 70.87 | 84.67 | 83.71 | 75.61 | 77.07 | 74.68 | 82.17 | 74.88 | 62.40 | 77.76 | 73.50 | 35.70 | 38.21 | 71.72 |
+| **L-ROPE (Ours)** | 77.47 | **85.13** | **82.74** | **86.95** | 84.00 | **83.63** | **85.78** | **89.42** | 89.87 | **85.82** | **74.23** | **88.25** | **86.30** | **51.18** | **54.05** | **80.32** |
 
-### FPS grouping
+### ShapeNet-C
 
-```yaml
-model:
-  use_fps_filter: true
-  group_filter:
-    k: 2
-    alpha: 2.5
-    min_points: 128
-    fps_seed: 42
-```
-
-Set `model.use_fps_filter` to `true` to use outlier-aware `GroupFilter`. Set it to `false` to use the original FPS + KNN `Group` implementation. This grouping option operates inside the backbone. `tta.sample_points` controls the separate input sampling step.
-
-### Pruning
-
-```yaml
-tta:
-  pruning:
-    enabled: true
-    every_n_corruptions: 1
-    max_rank: 3000
-    energy_threshold: 0.99
-    min_rank: 1
-    usage_mode: count
-    usage_weight: 1.0
-    uniqueness_weight: 0.0
-    min_experts_per_layer: 1
-    protect_trainable: true
-    verbose: true
-```
-
-Pruning runs at the configured corruption boundaries. It returns immediately when the actual total expert rank is within `max_rank`. Above this threshold, it first compresses frozen full-rank experts and then removes eligible experts until the target budget is reached or no eligible experts remain. Trainable experts and per-layer minimum expert counts are protected by the default settings.
+| Method | Uni | Gauss | Backg | Impul | Upsam | RBF | RBF-Inv | Den-Dec | Den-Inc | Shear | Rot | Cut | Distort | Occlusion | LiDAR | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Source | 77.37 | 71.84 | 8.63 | 54.39 | 77.85 | 75.46 | 76.03 | 85.28 | 76.50 | 80.47 | 57.07 | 85.13 | 76.02 | 10.98 | 7.14 | 61.34 |
+| ViDA | 77.60 | 73.11 | 1.76 | 54.89 | 77.93 | 77.68 | 78.82 | 85.52 | 83.17 | 80.04 | 56.11 | **85.87** | 77.76 | 9.25 | 7.01 | 61.77 |
+| PAID | 78.58 | 76.02 | 20.12 | 73.27 | 79.41 | 78.91 | 80.84 | **85.54** | 83.91 | **81.22** | 68.73 | 85.42 | 79.84 | 14.05 | **15.09** | 66.73 |
+| MATE | **81.20** | **80.17** | 51.27 | 77.80 | **79.68** | 77.61 | 78.00 | 80.45 | **86.15** | 75.98 | 69.62 | 75.47 | 71.98 | **16.41** | 13.58 | 67.03 |
+| btff3d | 77.61 | 73.37 | 2.09 | 56.30 | 77.90 | 77.65 | 78.76 | **85.54** | 83.11 | 79.96 | 56.71 | 85.82 | 77.59 | 9.27 | 7.07 | 61.92 |
+| Purge-Gate | 76.11 | 72.44 | 28.24 | 73.37 | 75.99 | 77.25 | 77.92 | 85.34 | 83.43 | 79.09 | 59.08 | 85.27 | 77.26 | 12.30 | 13.99 | 65.14 |
+| CloudFixer | 78.19 | 78.91 | 41.75 | **80.55** | 77.96 | 71.88 | 73.04 | 81.01 | 76.82 | 70.78 | 50.01 | 81.00 | 71.10 | 11.06 | 10.73 | 63.65 |
+| **L-ROPE (Ours)** | 78.30 | 76.55 | **58.58** | 75.28 | 79.46 | **80.76** | **81.33** | 84.91 | 84.08 | 81.00 | **72.38** | 83.80 | **80.37** | 11.84 | 13.55 | **69.48** |
 
 ## Code structure
 
