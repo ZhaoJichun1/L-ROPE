@@ -1,0 +1,34 @@
+# Python and extension build products
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.a
+*.egg
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Local datasets, checkpoints, and experiment outputs
+/data/
+/checkpoints/
+/experiments/
+/logs/
+*.pth
+*.pt
+*.ckpt
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.log
+
+# Local environments and editor settings
+.venv/
+venv/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store

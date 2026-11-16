@@ -1,0 +1,9 @@
+NAME: ModelNet40C
+# DATA_PATH: data/ModelNet/modelnet40_normal_resampled
+N_POINTS: 1024
+NUM_CATEGORY: 40
+USE_NORMALS: FALSE
+TEST_DATA_PATH: /home/jczh2023/dataset/modelnet40_c
+SEVERITY: 5
+CORRUPTION: ['uniform','gaussian','background','impulse', 'upsampling', 'distortion_rbf',
+                        'distortion_rbf_inv', 'density', 'density_inc', 'shear', 'rotation', 'cutout', 'distortion', 'occlusion', 'lidar']

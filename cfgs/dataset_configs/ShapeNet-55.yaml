@@ -1,0 +1,4 @@
+NAME: ShapeNet55
+DATA_PATH: /home/jczh2023/dataset/ShapeNet55/
+N_POINTS: 1024
+PC_PATH: /home/jczh2023/dataset/ShapeNet55/shapenet_pc

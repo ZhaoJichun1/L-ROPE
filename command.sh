@@ -1,0 +1,2 @@
+CUDA_VISIBLE_DEVICES=1 python main.py --tta --config cfgs/test_shapenet.yaml --exp_name experiments/test_shapenet/ --ckpts /home/jczh2023/Point-MAE/experiments/finetune_shapenet/cfgs/experiments_h5/ckpt-best_newn.pth
+python main.py --tta --config cfgs/test_modelnet.yaml --exp_name experiments/test_modelnet/ --ckpts checkpoints/modelnet_1k.pth
