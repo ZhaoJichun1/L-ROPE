@@ -103,8 +103,8 @@ shear, rotation, cutout, distortion, occlusion, lidar
 
 | Dataset | Suggested local filename | Download |
 | --- | --- | --- |
-| ModelNet40 | `checkpoints/modelnet_1k.pth` | |
-| ShapeNet | `checkpoints/shapenet.pth` | |
+| ModelNet40 | `checkpoints/modelnet_1k.pth` | [Google Drive](https://drive.google.com/drive/folders/13FK92PiP7V-37_i1l9qvRygAkw0kKuqH?usp=drive_link) |
+| ShapeNet | `checkpoints/shapenet.pth` | [Google Drive](https://drive.google.com/drive/folders/13FK92PiP7V-37_i1l9qvRygAkw0kKuqH?usp=drive_link) |
 
 Pass the source-trained classification checkpoint through `--ckpts`. The loader expects a Point-MAE checkpoint containing the `base_model` state dictionary. Place the downloaded checkpoints under `checkpoints/` using the filenames above, or supply their actual paths in the commands below.
 
