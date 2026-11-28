@@ -63,8 +63,8 @@ The retained BTFF3D implementation additionally imports Open3D. The locally inst
 
 | Dataset | Classes | Download |
 | --- | --- | --- |
-| ModelNet40-C | 40 | |
-| ShapeNet-C | 55 | |
+| ModelNet40-C | 40 | [Google Drive](https://drive.google.com/drive/folders/1v2VP-K0x0TIsPjpmJox6j-CgVPMLhe6Q) |
+| ShapeNet-C | 55 | [Google Drive](https://drive.google.com/drive/folders/1v2VP-K0x0TIsPjpmJox6j-CgVPMLhe6Q) |
 
 Set `TEST_DATA_PATH` in the corresponding dataset configuration to your local dataset directory.
 
